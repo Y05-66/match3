@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">植物消消大战</string>
+    <string name="title_activity_main">植物消消大战</string>
+    <string name="package_name">com.match3.game</string>
+    <string name="custom_url_scheme">com.match3.game</string>
+</resources>

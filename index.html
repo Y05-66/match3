@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍬</text></svg>" />
+    <title>开心消消乐</title>
+  </head>
+  <body>
+    <main class="game">
+      <div class="topbar">
+        <h1 class="title">
+          <span class="title-candy">🍬</span>
+          开心消消乐
+          <span class="title-candy">🍭</span>
+        </h1>
+        <div class="topbar-actions">
+          <button id="pause" class="icon-btn" title="暂停">⏸️</button>
+          <button id="map" class="icon-btn" title="选关">🗺️</button>
+          <button id="shop" class="icon-btn" title="商店">🛒</button>
+          <button id="settings" class="icon-btn" title="设置">⚙️</button>
+        </div>
+      </div>
+
+      <div class="coin-bar">🪙 <span id="coins">100</span></div>
+
+      <header class="hud">
+        <div class="stat stat-score">
+          <span class="icon">⭐</span>
+          <span class="label">分数</span>
+          <span class="value" id="score">0</span>
+        </div>
+        <div class="stat">
+          <span class="icon">🎯</span>
+          <span class="label">目标</span>
+          <span class="value" id="target">1000</span>
+        </div>
+        <div class="stat">
+          <span class="icon">👣</span>
+          <span class="label">步数</span>
+          <span class="value" id="moves">30</span>
+        </div>
+        <div class="stat">
+          <span class="icon">⏱️</span>
+          <span class="label">时间</span>
+          <span class="value" id="time">2:00</span>
+        </div>
+        <div class="stat">
+          <span class="icon">🏆</span>
+          <span class="label">最高分</span>
+          <span class="value" id="best">0</span>
+        </div>
+        <div class="stat">
+          <span class="icon">🎪</span>
+          <span class="label">关卡</span>
+          <span class="value" id="level">第 1 关</span>
+        </div>
+      </header>
+
+      <div class="goals" id="goals"></div>
+
+      <div class="board-wrap">
+        <canvas id="game" width="500" height="500"></canvas>
+      </div>
+
+      <footer class="controls">
+        <button id="hint" class="btn btn-blue">💡 提示</button>
+        <button id="shuffle" class="btn btn-green">🔀 洗牌</button>
+        <button id="restart" class="btn btn-orange">🔄 重新开始</button>
+      </footer>
+
+      <footer class="controls">
+        <button id="hammer" class="btn btn-red">🔨 锤子 <span id="hammer-count" class="badge">1</span></button>
+        <button id="move-item" class="btn btn-teal">➕ 步数+5 <span id="move-item-count" class="badge">1</span></button>
+        <button id="row-item" class="btn btn-cyan">↔️ 整行 <span id="row-item-count" class="badge">1</span></button>
+        <button id="bomb-item" class="btn btn-brown">💣 炸弹 <span id="bomb-item-count" class="badge">1</span></button>
+        <button id="rainbow-item" class="btn btn-pink">🌈 彩虹 <span id="rainbow-item-count" class="badge">1</span></button>
+        <button id="time-item" class="btn btn-indigo">⏰ +10秒 <span id="time-item-count" class="badge">1</span></button>
+        <button id="bgm" class="btn btn-purple">🎵 音乐：关</button>
+      </footer>
+
+      <div id="overlay" class="overlay hidden">
+        <div class="overlay-card">
+          <div id="overlay-title" class="overlay-title">恭喜过关！</div>
+          <div id="overlay-stars" class="overlay-stars"></div>
+          <div id="overlay-text" class="overlay-text">目标达成！</div>
+          <button id="overlay-primary" class="btn primary">下一关</button>
+        </div>
+      </div>
+
+      <div id="pause-overlay" class="overlay hidden">
+        <div class="overlay-card">
+          <div class="overlay-title">⏸️ 已暂停</div>
+          <div class="overlay-text">休息一下，准备好后继续</div>
+          <button id="pause-resume" class="btn primary">继续游戏</button>
+          <button id="pause-restart" class="btn btn-orange">重新开始</button>
+        </div>
+      </div>
+
+      <div id="map-overlay" class="overlay hidden">
+        <div class="overlay-card map-card">
+          <div class="overlay-title">🗺️ 选择关卡</div>
+          <div id="map-progress" class="map-progress"></div>
+          <div class="map-track">
+            <svg class="map-path" viewBox="0 0 340 360" aria-hidden="true">
+              <polyline class="map-path-outer" />
+              <polyline class="map-path-inner" />
+            </svg>
+            <div id="map-grid" class="map-grid"></div>
+          </div>
+          <button id="map-close" class="btn btn-blue">返回</button>
+        </div>
+      </div>
+
+      <div id="shop-overlay" class="overlay hidden">
+        <div class="overlay-card">
+          <div class="overlay-title">🛒 道具商店</div>
+          <div class="shop-coins">🪙 金币：<span id="shop-coins">100</span></div>
+          <div id="shop-list" class="shop-list"></div>
+          <div class="shop-tip">通关可赚取金币，星级越高奖励越多</div>
+          <button id="shop-close" class="btn btn-blue">关闭</button>
+        </div>
+      </div>
+
+      <div id="settings-overlay" class="overlay hidden">
+        <div class="overlay-card">
+          <div class="overlay-title">⚙️ 设置</div>
+          <label class="setting-row">
+            <span>🔊 音量</span>
+            <input id="volume" type="range" min="0" max="1" step="0.05" />
+          </label>
+          <div class="setting-row">
+            <span>🔔 音效</span>
+            <button id="sfx-toggle" class="btn btn-teal">开</button>
+          </div>
+          <div class="setting-row">
+            <span>🎵 音乐</span>
+            <button id="bgm-toggle" class="btn btn-purple">关</button>
+          </div>
+          <button id="settings-close" class="btn btn-blue">完成</button>
+        </div>
+      </div>
+
+      <div id="guide" class="overlay hidden">
+        <div class="overlay-card">
+          <div class="guide-title">🎮 欢迎来到开心消消乐</div>
+          <div class="guide-steps">
+            <p>👆 滑动交换相邻的棋子，凑成 <b>3 个</b> 相同即可消除</p>
+            <p>✨ <b>4 连</b> 生成条纹棋子，<b>5 连</b> 生成魔力鸟</p>
+            <p>🧊 消除冰块旁的棋子即可破冰，💣 木箱需爆炸类效果清除</p>
+            <p>🪙 通关可获得金币，可在商店购买道具</p>
+          </div>
+          <button id="guide-start" class="btn primary">开始游戏</button>
+        </div>
+      </div>
+
+      <div id="toast" class="toast"></div>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
